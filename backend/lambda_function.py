@@ -70,6 +70,11 @@ TECHNICAL_CONTENT_MARKERS = [
     "application/javascript",
     "runtime chunk",
     "minified javascript",
+    "script bundle",
+    "script bundles",
+    "monitoring/analytics scripts",
+    "no structured product facts",
+    "no product content",
 ]
 
 

@@ -377,7 +377,7 @@ def extract_variant_color(value):
         return color.strip().casefold() if isinstance(color, str) and color.strip() else None
 
     if isinstance(value, str):
-        match = re.search(r"(?:color|colour)\\s*:\\s*([^,;]+)", value, re.IGNORECASE)
+        match = re.search(r"(?:color|colour)\s*:\s*([^,;]+)", value, re.IGNORECASE)
         if match:
             return match.group(1).strip().casefold() or None
 

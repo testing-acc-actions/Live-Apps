@@ -1,0 +1,11 @@
+name = "smartcompare-v2"
+main = "worker/index.js"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = "./frontend"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+[vars]
+LAMBDA_FUNCTION_URL = "https://bkfy4mlaxxxabnm2sjamkj6vla0ifsrn.lambda-url.us-east-1.on.aws/"

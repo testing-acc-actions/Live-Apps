@@ -233,7 +233,22 @@ function renderResults(payload) {
   const features = document.querySelector("#featureComparison");
   features.replaceChildren();
   if (Array.isArray(comparison.feature_comparison) && comparison.feature_comparison.length) {
-    addList(features, "Feature comparison", comparison.feature_comparison);
+    addText(features, "h4", "Feature comparison");
+    const table = document.createElement("div");
+    table.className = "feature-comparison-list";
+    comparison.feature_comparison.forEach(item => {
+      if (!item || typeof item !== "object") return;
+      const row = document.createElement("div");
+      row.className = "feature-comparison-row";
+      addText(row, "strong", item.feature || "Feature", "feature-name");
+      const values = document.createElement("div");
+      values.className = "feature-values";
+      addText(values, "span", "Product 1: " + (item.product_1_value ?? "Not available"));
+      addText(values, "span", "Product 2: " + (item.product_2_value ?? "Not available"));
+      row.append(values);
+      table.append(row);
+    });
+    features.append(table);
   } else {
     addText(features, "p", "Comparable verified feature data is not available for this request.", "empty-note");
   }

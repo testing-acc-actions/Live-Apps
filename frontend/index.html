@@ -258,7 +258,7 @@ function renderResults(data) {
     addList(card, "Trade-offs", product.tradeoffs);
     const source = document.createElement("p");
     source.className = "muted";
-    source.textContent = "Source: " + (product.source_url || "Not provided");
+    source.textContent = "Source: " + (product.url || product.source_url || "Not provided");
     card.appendChild(source);
     productResults.appendChild(card);
   });

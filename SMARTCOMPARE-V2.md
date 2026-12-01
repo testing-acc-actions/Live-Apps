@@ -2,65 +2,60 @@
 
 ## Goal
 
-A small personal showcase project to learn frontend development, APIs, AWS Lambda, GitHub Actions and static-site deployment. It is not intended to be a public production service.
+Build and test a personal product-comparison app while learning frontend development, API integration, AWS Lambda, Gemini and GitHub Actions. This is a learning project, not a production or public service.
 
-## Simple architecture
+## Current architecture — no hosting platform yet
 
 - **Frontend:** static HTML, CSS and JavaScript in `frontend/`.
-- **Hosting:** Cloudflare Pages Free plan, connected directly to this GitHub repository.
-- **Backend:** existing AWS Lambda Function URL in `us-east-1`.
+- **How to run initially:** download the repository branch and open `frontend/index.html` in a browser.
+- **API:** existing AWS Lambda Function URL in `us-east-1`, called directly by the browser.
+- **Backend:** existing `website-compare` Lambda function.
 - **AI:** existing Gemini integration in Lambda.
 - **Gemini API key:** existing AWS Systems Manager Parameter Store entry.
-- **CI:** GitHub Actions runs syntax and configuration checks.
-- **CD:** Cloudflare Pages Git integration automatically publishes the selected branch.
+- **CI:** GitHub Actions checks frontend JavaScript and Lambda Python syntax.
+- **Hosting:** deliberately not configured yet. No Cloudflare, Amplify, Worker, API Gateway, database or new AWS hosting resource is required for the initial test.
 
-The browser calls the existing Lambda Function URL directly. There is no Worker proxy, proxy secret, API Gateway, database, Amplify or new AWS hosting service.
+## Run the frontend locally
 
-## Cloudflare Pages setup
+1. Open the repository: https://github.com/testing-acc-actions/Live-Apps/tree/smartcompare-v2
+2. Select **Code → Download ZIP** and extract it.
+3. Open the extracted folder, then open `frontend/index.html` in a browser.
+4. Select a category, budget and priority.
+5. Enter 2–5 valid Amazon India or Flipkart product URLs and click **Compare products**.
 
-Create a Pages project and connect this repository:
+The frontend sends a POST request directly to the Lambda Function URL. It sends the JSON fields `action`, `category`, `budget`, `priority` and `productUrls`.
 
-- Repository: `testing-acc-actions/Live-Apps`
-- Production branch: `smartcompare-v2`
-- Framework preset: `None`
-- Build command: leave blank
-- Build output directory: `frontend`
-- Root directory: leave as `/`
+## Required existing AWS configuration
 
-Cloudflare Pages will publish the static files from `frontend/` whenever changes are pushed to `smartcompare-v2`. No GitHub deployment secrets are needed.
+The existing Lambda Function URL must allow browser cross-origin requests for local testing. In the Lambda console, open `website-compare` in `us-east-1` → **Configuration → Function URL → Edit CORS** and set:
 
-## AWS Lambda Function URL CORS
-
-The frontend and Lambda are on different origins. In the existing `website-compare` Lambda Function URL settings in `us-east-1`, configure CORS for personal testing:
-
-- Allowed origins: `*`
+- Allowed origins: `*` (temporary personal testing only)
 - Allowed methods: `POST`
 - Allowed headers: `Content-Type`
 
-If the console requires it, also allow `OPTIONS` for preflight requests. Save the CORS settings. Do not change the Function URL authentication setting as part of this frontend setup.
+Save the settings. Do not change the Function URL authentication setting or deploy new Lambda code as part of this step. The existing Lambda function must already contain the current backend code and have permission to read the Gemini API key from SSM.
+
+If the browser reports a CORS error, verify these Function URL CORS settings first. Do not add CORS headers in the Lambda response code as a workaround; Function URL CORS is configured at the URL level.
 
 ## Current status
 
-- V2 frontend is in `frontend/`.
-- Frontend calls the existing Lambda Function URL directly.
-- Lambda proxy-secret authentication has been removed from this branch; no Lambda environment variable is required for the proxy.
+- V2 frontend calls the existing Lambda Function URL directly.
+- No proxy secret or new Lambda environment variable is required.
 - Existing Gemini key retrieval from SSM remains unchanged.
-- GitHub Actions validates frontend JavaScript and Lambda Python syntax.
-- No Cloudflare Pages project has been created or deployed by these code changes.
-- No live AWS Lambda code deployment has been performed by these code changes.
+- GitHub Actions performs static syntax and configuration checks; a green workflow does not prove the live AWS API call works.
+- No Cloudflare Pages project or other new hosting resource has been created.
+- No live Lambda deployment has been performed by these V2 frontend changes.
 
-## Important privacy and cost notes
+## Privacy and cost
 
-This is a learning setup, not a private or production deployment. The Lambda Function URL is directly callable by anyone who obtains the URL if its authentication is set to NONE. Do not put sensitive data into requests or share the site/endpoint publicly. Cloudflare Pages may make the site publicly reachable unless access controls are added.
+This direct-URL setup is not private: anyone who obtains the Lambda Function URL may be able to invoke it if Function URL authentication is set to NONE. Do not share the URL or expose the app publicly. The frontend code contains the endpoint, so it is not a secret.
 
-Cloudflare Pages Free and GitHub Actions included usage can support small learning projects within their current limits. AWS Lambda, SSM and Gemini usage may still incur charges depending on current account credits, free-tier eligibility, quotas and usage. Check AWS Billing and Gemini usage regularly. No architecture can guarantee zero cost.
+No new hosting resources are created for local testing. AWS Lambda, SSM and Gemini usage may still incur charges depending on account credits, free-tier eligibility, quotas and usage. Check AWS Billing and Gemini usage regularly. Do not assume unlimited free usage.
+
+## Later experiments
+
+After the direct integration works, create separate branches to compare hosting and deployment approaches, such as Cloudflare Pages, Cloudflare Workers, and AWS S3 + CloudFront. Keep the working direct-Lambda branch unchanged as the baseline.
 
 ## Cleanup
 
-When finished:
-1. Delete the Cloudflare Pages project.
-2. If no longer needed, delete the existing Lambda Function URL or disable its public access only after checking whether anything else uses it.
-3. Delete the existing Lambda function and its related SSM parameter only if they are dedicated to this project and you no longer need them.
-4. Review AWS Billing and Cost Explorer for remaining resources or usage.
-
-Do not delete the existing Lambda or SSM parameter until you have confirmed they are not used by another project.
+Local frontend files can simply be deleted when no longer needed. If the existing Lambda and SSM parameter are dedicated to this project and you no longer need them, review dependencies before deleting them. Check AWS Billing for any remaining resources or usage. Do not delete shared resources.

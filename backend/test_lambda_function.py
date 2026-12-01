@@ -189,7 +189,7 @@ class LambdaHandlerTests(unittest.TestCase):
             "products": [
                 {
                     "retrieval_status": "partial",
-                    "retrieval_notes": "Page content consists of JavaScript bundles and New Relic monitoring payloads, not product listing information.",
+                    "retrieval_notes": "The product page returned only monitoring/analytics scripts and no structured product facts or price elements.",
                     "product_name": "Google Pixel 11 (256 GB Storage, 12 GB RAM)",
                     "brand": "Google",
                     "variant_match": True,

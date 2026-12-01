@@ -1,0 +1,55 @@
+name: Test SmartCompare V2
+
+on:
+  pull_request:
+    branches:
+      - smartcompare-v2
+    paths:
+      - "frontend/**"
+      - "worker/**"
+      - "wrangler.toml"
+      - ".github/workflows/test-smartcompare-v2.yml"
+  push:
+    branches:
+      - smartcompare-v2
+    paths:
+      - "frontend/**"
+      - "worker/**"
+      - "wrangler.toml"
+      - ".github/workflows/test-smartcompare-v2.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Validate frontend JavaScript syntax
+        run: node --check frontend/assets/js/app.js
+
+      - name: Validate Worker JavaScript syntax
+        run: node --check worker/index.js
+
+      - name: Check frontend API routing
+        run: |
+          grep -q 'const API_PATH = "/api/compare"' frontend/assets/js/app.js
+          if grep -R -n 'lambda-url.us-east-1.on.aws' frontend; then
+            echo "Direct Lambda URL reference found in frontend."
+            exit 1
+          fi
+
+      - name: Check required frontend assets
+        run: |
+          test -s frontend/index.html
+          test -s frontend/assets/css/app.css
+          test -s frontend/assets/js/app.js
+          test -s wrangler.toml

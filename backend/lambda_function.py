@@ -823,15 +823,28 @@ def normalize_comparison(comparison, submitted_products, budget=None):
                     return value
                 return "insufficient data"
 
+            # A feature-based winner requires an actual feature comparison.
+            # Gemini can otherwise return a winner name even when it returned
+            # no comparable feature rows.
+            has_feature_comparison = bool(feature_comparison)
+
             recommendations = {
-                "best_overall": safe_recommendation(
-                    raw_recommendations.get("best_overall"), exact_names
+                "best_overall": (
+                    safe_recommendation(
+                        raw_recommendations.get("best_overall"), exact_names
+                    )
+                    if has_feature_comparison
+                    else "insufficient data"
                 ),
                 "best_value": safe_recommendation(
                     raw_recommendations.get("best_value"), within_budget_names
                 ),
-                "best_features": safe_recommendation(
-                    raw_recommendations.get("best_features"), exact_names
+                "best_features": (
+                    safe_recommendation(
+                        raw_recommendations.get("best_features"), exact_names
+                    )
+                    if has_feature_comparison
+                    else "insufficient data"
                 )
             }
 
@@ -896,6 +909,17 @@ def normalize_comparison(comparison, submitted_products, budget=None):
                 f'{product["product_name"]}: retrieved variant may differ '
                 "from the requested colour. Its price belongs to the "
                 "retrieved variant."
+            )
+            if message not in limitations:
+                limitations.append(message)
+
+        if (
+            product["retrieval_status"] in ("verified", "partial")
+            and product["price"]["status"] != "verified"
+        ):
+            message = (
+                f'{product["product_name"]}: current price could not be '
+                "verified from the retrieved product page."
             )
             if message not in limitations:
                 limitations.append(message)

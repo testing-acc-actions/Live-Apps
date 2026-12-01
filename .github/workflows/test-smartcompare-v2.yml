@@ -6,20 +6,14 @@ on:
       - smartcompare-v2
     paths:
       - "frontend/**"
-      - "worker/**"
       - "backend/**"
-      - "tests/**"
-      - "wrangler.toml"
       - ".github/workflows/test-smartcompare-v2.yml"
   push:
     branches:
       - smartcompare-v2
     paths:
       - "frontend/**"
-      - "worker/**"
       - "backend/**"
-      - "tests/**"
-      - "wrangler.toml"
       - ".github/workflows/test-smartcompare-v2.yml"
 
 permissions:
@@ -45,20 +39,14 @@ jobs:
       - name: Validate Lambda Python syntax
         run: python -m py_compile backend/lambda_function.py
 
-      - name: Test Lambda proxy authentication
-        run: python -m unittest discover -s tests -v
-
       - name: Validate frontend JavaScript syntax
         run: node --check frontend/assets/js/app.js
 
-      - name: Validate Worker JavaScript syntax
-        run: node --check worker/index.js
-
-      - name: Check frontend API routing
+      - name: Check frontend API configuration
         run: |
-          grep -q 'const API_PATH = "/api/compare"' frontend/assets/js/app.js
-          if grep -R -n 'lambda-url.us-east-1.on.aws' frontend; then
-            echo "Direct Lambda URL reference found in frontend."
+          grep -q 'const API_URL = "https://bkfy4mlaxxxabnm2sjamkj6vla0ifsrn.lambda-url.us-east-1.on.aws/"' frontend/assets/js/app.js
+          if grep -R -n 'SMARTCOMPARE_PROXY_SECRET\|/api/compare' frontend backend; then
+            echo "Unexpected proxy authentication or proxy route reference found."
             exit 1
           fi
 
@@ -67,4 +55,3 @@ jobs:
           test -s frontend/index.html
           test -s frontend/assets/css/app.css
           test -s frontend/assets/js/app.js
-          test -s wrangler.toml

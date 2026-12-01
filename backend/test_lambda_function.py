@@ -421,6 +421,27 @@ class LambdaHandlerTests(unittest.TestCase):
 
 
 
+    def test_matching_explicit_colour_names_are_exact_case_insensitively(self):
+        self.assertEqual(validate_variant(
+            {"model_match": True, "storage_match": True, "color_match": None},
+            "Color: Mint, Storage: 128 GB",
+            "Color: mint, Storage: 128 GB"
+        ), "exact")
+
+    def test_unknown_or_missing_colour_remains_partial(self):
+        self.assertEqual(validate_variant(
+            {"model_match": True, "storage_match": True, "color_match": None},
+            "Color: Mint, Storage: 128 GB",
+            "Storage: 128 GB"
+        ), "partial")
+
+    def test_different_explicit_colours_remain_partial(self):
+        self.assertEqual(validate_variant(
+            {"model_match": True, "storage_match": True, "color_match": None},
+            "Color: Mint, Storage: 128 GB",
+            "Color: Black, Storage: 128 GB"
+        ), "partial")
+
     def test_partial_variant_is_never_recommended(self):
         comparison = {
             "products": [

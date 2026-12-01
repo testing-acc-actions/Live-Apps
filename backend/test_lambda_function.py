@@ -2,7 +2,7 @@
 import json
 import unittest
 
-from lambda_function import build_gemini_prompt, lambda_handler, normalize_comparison
+from lambda_function import build_gemini_prompt, lambda_handler, normalize_comparison, validate_variant
 
 
 def make_event(product_urls, priority="value_for_money", budget=30000):

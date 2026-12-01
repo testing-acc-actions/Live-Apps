@@ -1,6 +1,7 @@
 
 import base64
 import json
+import hmac
 import os
 import re
 import socket
@@ -41,6 +42,9 @@ SSM_PARAMETER_NAME = os.environ.get(
 )
 
 SSM_REGION = os.environ.get("SSM_REGION", "us-east-1")
+
+PROXY_SECRET_ENV = "SMARTCOMPARE_PROXY_SECRET"
+PROXY_SECRET_HEADER = "x-smartcompare-proxy-secret"
 
 MAX_BODY_SIZE = 8192
 REQUEST_TIMEOUT = 55
@@ -87,6 +91,41 @@ def response(status_code, payload):
         },
         "body": json.dumps(payload, ensure_ascii=False)
     }
+
+
+# ============================================================
+# WORKER-TO-LAMBDA AUTHENTICATION
+# ============================================================
+
+def is_authorized_proxy_request(event):
+    """
+    Accept requests only from the trusted Cloudflare Worker.
+    Configure SMARTCOMPARE_PROXY_SECRET in Lambda environment variables.
+    The secret must match the Cloudflare Worker secret of the same name.
+    """
+    expected_secret = os.environ.get(PROXY_SECRET_ENV)
+
+    # Fail closed: never leave the Lambda endpoint open if not configured.
+    if not isinstance(expected_secret, str) or not expected_secret:
+        return False, "not_configured"
+
+    headers = event.get("headers", {})
+    if not isinstance(headers, dict):
+        return False, "unauthorized"
+
+    supplied_secret = None
+    for name, value in headers.items():
+        if isinstance(name, str) and name.lower() == PROXY_SECRET_HEADER:
+            supplied_secret = value
+            break
+
+    if not isinstance(supplied_secret, str) or not supplied_secret:
+        return False, "unauthorized"
+
+    if not hmac.compare_digest(supplied_secret, expected_secret):
+        return False, "unauthorized"
+
+    return True, None
 
 
 # ============================================================
@@ -1444,6 +1483,19 @@ def lambda_handler(event, context):
         return response(400, {
             "status": "validation_error",
             "message": "Invalid request."
+        })
+
+    authorized, auth_error = is_authorized_proxy_request(event)
+    if not authorized:
+        if auth_error == "not_configured":
+            return response(503, {
+                "status": "proxy_auth_not_configured",
+                "message": "The comparison service is not configured yet."
+            })
+
+        return response(403, {
+            "status": "forbidden",
+            "message": "This endpoint accepts requests only from the comparison service."
         })
 
     request_context = event.get("requestContext", {})

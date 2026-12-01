@@ -9,8 +9,6 @@ on:
       - "worker/**"
       - "backend/**"
       - "tests/**"
-      - "backend/**"
-      - "tests/**"
       - "wrangler.toml"
       - ".github/workflows/test-smartcompare-v2.yml"
   push:
@@ -19,6 +17,8 @@ on:
     paths:
       - "frontend/**"
       - "worker/**"
+      - "backend/**"
+      - "tests/**"
       - "wrangler.toml"
       - ".github/workflows/test-smartcompare-v2.yml"
 

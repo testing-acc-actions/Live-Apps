@@ -370,10 +370,33 @@ def safe_evidence_list(items):
 # VARIANT VALIDATION
 # ============================================================
 
-def validate_variant(product):
+def extract_variant_color(value):
+    """Extract an explicitly labelled colour without guessing."""
+    if isinstance(value, dict):
+        color = value.get("color") or value.get("colour")
+        return color.strip().casefold() if isinstance(color, str) and color.strip() else None
+
+    if isinstance(value, str):
+        match = re.search(r"(?:color|colour)\\s*:\\s*([^,;]+)", value, re.IGNORECASE)
+        if match:
+            return match.group(1).strip().casefold() or None
+
+    return None
+
+
+def validate_variant(product, requested_variant=None, retrieved_variant=None):
     model_match = product.get("model_match")
     storage_match = product.get("storage_match")
     color_match = product.get("color_match")
+
+    # Compare only explicitly labelled colours when Gemini leaves the match unknown.
+    if color_match is None:
+        requested_source = requested_variant if requested_variant is not None else (product.get("requested_variant") or product.get("requested_color"))
+        retrieved_source = retrieved_variant if retrieved_variant is not None else (product.get("retrieved_variant") or product.get("retrieved_color"))
+        requested_color = extract_variant_color(requested_source)
+        retrieved_color = extract_variant_color(retrieved_source)
+        if requested_color and retrieved_color:
+            color_match = requested_color == retrieved_color
     legacy_match = product.get("variant_match")
 
     # Compatibility with existing test fixtures and older responses.
@@ -567,7 +590,6 @@ def normalize_comparison(comparison, submitted_products, budget=None):
             product.get("identity_evidence")
         )
 
-        variant_status = validate_variant(product)
 
         # ----------------------------------------------------
         # SPECIFICATIONS
@@ -624,6 +646,10 @@ def normalize_comparison(comparison, submitted_products, budget=None):
             retrieved_variant = variant_display(
                 product.get("retrieved_color")
             )
+
+        variant_status = validate_variant(
+            product, requested_variant, retrieved_variant
+        )
 
         variant_warning = build_variant_warning(
             variant_status,

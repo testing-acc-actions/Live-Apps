@@ -599,5 +599,86 @@ class LambdaHandlerTests(unittest.TestCase):
         self.assertEqual(product["strengths"], ["Large battery"])
         self.assertEqual(product["tradeoffs"], ["Heavy device"])
 
+    def test_feature_recommendations_require_feature_comparison_rows(self):
+        comparison = {
+            "products": [
+                {
+                    "product_name": "Phone A",
+                    "brand": "Brand A",
+                    "identity_evidence": "Brand A Phone A product listing",
+                    "variant_match": True,
+                    "key_specifications": [
+                        {"name": "RAM", "value": "8 GB", "evidence": "8 GB RAM"},
+                        {"name": "Storage", "value": "128 GB", "evidence": "128 GB storage"}
+                    ]
+                },
+                {
+                    "product_name": "Phone B",
+                    "brand": "Brand B",
+                    "identity_evidence": "Brand B Phone B product listing",
+                    "variant_match": True,
+                    "key_specifications": [
+                        {"name": "RAM", "value": "12 GB", "evidence": "12 GB RAM"},
+                        {"name": "Storage", "value": "256 GB", "evidence": "256 GB storage"}
+                    ]
+                }
+            ],
+            "comparison": {"feature_comparison": []},
+            "recommendations": {
+                "best_overall": "Phone A",
+                "best_features": "Phone B",
+                "best_value": "insufficient data"
+            }
+        }
+        submitted = [
+            {"url": "https://www.flipkart.com/a/p/itm123", "marketplace": "Flipkart"},
+            {"url": "https://www.flipkart.com/b/p/itm456", "marketplace": "Flipkart"}
+        ]
+
+        result = normalize_comparison(comparison, submitted, budget=70000)
+
+        self.assertEqual(result["recommendations"]["best_overall"], "insufficient data")
+        self.assertEqual(result["recommendations"]["best_features"], "insufficient data")
+
+    def test_missing_verified_prices_are_reported_as_data_limitations(self):
+        comparison = {
+            "products": [
+                {
+                    "product_name": "Phone A",
+                    "brand": "Brand A",
+                    "identity_evidence": "Brand A Phone A product listing",
+                    "variant_match": True,
+                    "price": {"amount": None, "status": "not_found", "evidence": None},
+                    "key_specifications": [
+                        {"name": "RAM", "value": "8 GB", "evidence": "8 GB RAM"},
+                        {"name": "Storage", "value": "128 GB", "evidence": "128 GB storage"}
+                    ]
+                },
+                {
+                    "product_name": "Phone B",
+                    "brand": "Brand B",
+                    "identity_evidence": "Brand B Phone B product listing",
+                    "variant_match": True,
+                    "price": {"amount": None, "status": "not_found", "evidence": None},
+                    "key_specifications": [
+                        {"name": "RAM", "value": "12 GB", "evidence": "12 GB RAM"},
+                        {"name": "Storage", "value": "256 GB", "evidence": "256 GB storage"}
+                    ]
+                }
+            ],
+            "comparison": {"feature_comparison": []},
+            "recommendations": {}
+        }
+        submitted = [
+            {"url": "https://www.flipkart.com/a/p/itm123", "marketplace": "Flipkart"},
+            {"url": "https://www.flipkart.com/b/p/itm456", "marketplace": "Flipkart"}
+        ]
+
+        result = normalize_comparison(comparison, submitted, budget=70000)
+
+        self.assertTrue(any("Phone A" in item and "price could not be verified" in item for item in result["data_limitations"]))
+        self.assertTrue(any("Phone B" in item and "price could not be verified" in item for item in result["data_limitations"]))
+
+
 if __name__ == "__main__":
     unittest.main()

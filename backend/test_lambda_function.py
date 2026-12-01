@@ -2,7 +2,7 @@
 import json
 import unittest
 
-from lambda_function import build_gemini_prompt, lambda_handler, normalize_comparison
+from lambda_function import build_gemini_prompt, lambda_handler, normalize_comparison, validate_variant
 
 
 def make_event(product_urls, priority="value_for_money", budget=30000):
@@ -189,7 +189,7 @@ class LambdaHandlerTests(unittest.TestCase):
             "products": [
                 {
                     "retrieval_status": "partial",
-                    "retrieval_notes": "Page content consists of JavaScript bundles and New Relic monitoring payloads, not product listing information.",
+                    "retrieval_notes": "The product page returned only monitoring/analytics scripts and no structured product facts or price elements.",
                     "product_name": "Google Pixel 11 (256 GB Storage, 12 GB RAM)",
                     "brand": "Google",
                     "variant_match": True,
@@ -420,6 +420,27 @@ class LambdaHandlerTests(unittest.TestCase):
         self.assertEqual(product["price"]["status"], "not_found")
 
 
+
+    def test_matching_explicit_colour_names_are_exact_case_insensitively(self):
+        self.assertEqual(validate_variant(
+            {"model_match": True, "storage_match": True, "color_match": None},
+            "Color: Mint, Storage: 128 GB",
+            "Color: mint, Storage: 128 GB"
+        ), "exact")
+
+    def test_unknown_or_missing_colour_remains_partial(self):
+        self.assertEqual(validate_variant(
+            {"model_match": True, "storage_match": True, "color_match": None},
+            "Color: Mint, Storage: 128 GB",
+            "Storage: 128 GB"
+        ), "partial")
+
+    def test_different_explicit_colours_remain_partial(self):
+        self.assertEqual(validate_variant(
+            {"model_match": True, "storage_match": True, "color_match": None},
+            "Color: Mint, Storage: 128 GB",
+            "Color: Black, Storage: 128 GB"
+        ), "partial")
 
     def test_partial_variant_is_never_recommended(self):
         comparison = {

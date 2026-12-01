@@ -1,38 +1,52 @@
 # SmartCompare V2
 
-V2 is being rebuilt on the `smartcompare-v2` branch. The existing Lambda backend and the `lambda-url-validation` branch are retained.
+## What this project is
 
-## Planned architecture
+SmartCompare V2 is a rebuild of the existing product-comparison website. It keeps the existing AWS Lambda comparison logic and Gemini integration. It does not use AWS Amplify.
 
-- **Frontend:** static files in `frontend/`.
-- **Hosting and API proxy:** Cloudflare Workers Static Assets, configured by `wrangler.toml`.
-- **Backend:** the existing AWS Lambda Function URL in `us-east-1`.
-- **AI credentials:** the existing Gemini API key in AWS Systems Manager Parameter Store.
-- **CI/CD:** GitHub Actions deploys the Worker and static assets when Cloudflare credentials are configured.
+## Architecture
 
-The browser will call the same-origin endpoint `/api/compare`. The Worker forwards the request to Lambda and adds a server-side shared-secret header. The secret must never be placed in frontend code or committed to Git.
+- **Frontend:** static HTML, CSS and JavaScript in `frontend/`.
+- **Hosting and same-origin API proxy:** Cloudflare Workers Static Assets, configured by `wrangler.toml`.
+- **Backend:** existing AWS Lambda Function URL in `us-east-1`.
+- **AI credentials:** existing Gemini API key in AWS Systems Manager Parameter Store.
+- **CI/CD:** GitHub Actions tests the code and can deploy the Worker and static assets after Cloudflare credentials are configured.
 
-## Important rollout gate
+The browser sends comparison requests to `/api/compare`. The Worker forwards the JSON request to Lambda and adds a server-side shared-secret header. The browser never receives that secret.
 
-The Worker proxy is scaffolding only until the Lambda validates the shared-secret header. Before enabling public comparisons:
+## Current implementation status
 
-1. Create a strong shared secret.
-2. Store it as a Cloudflare Worker secret named `SMARTCOMPARE_PROXY_SECRET`.
-3. Store the matching value securely for Lambda-side validation (prefer the existing SSM Parameter Store).
-4. Update and test the Lambda so requests without the valid proxy secret are rejected.
-5. Change the frontend API URL to `/api/compare`.
-6. Configure GitHub repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
-7. Deploy and test the V2 branch.
+- V2 frontend, CSS and JavaScript are committed.
+- Worker proxy and Wrangler configuration are committed.
+- Frontend, Worker and Lambda syntax/authentication tests are in GitHub Actions.
+- Frontend request keys match Lambda input: `action`, `category`, `budget`, `priority`, and `productUrls`.
+- Frontend response rendering uses the Lambda response fields: `products`, `comparison`, `recommendations`, and `data_limitations`.
+- Lambda proxy-secret validation is committed on this branch.
+- The latest CI test workflow passed.
+- **No AWS Lambda deployment or Cloudflare deployment has been performed.**
+- **The running AWS Lambda and public website have not been switched to V2.**
 
-Do not enable public traffic through this proxy until both sides of the shared-secret check are configured and verified.
+## Required steps before public launch
 
-## Cost and resource boundaries
+1. Create a strong random shared secret. Do not put it in source code, GitHub commits, or the frontend.
+2. Deploy the updated `backend/lambda_function.py` to the existing `website-compare` Lambda in `us-east-1`.
+3. Add a Lambda environment variable named `SMARTCOMPARE_PROXY_SECRET` with the generated value. The current code reads this environment variable; it does not read the proxy secret from SSM.
+4. Add a Cloudflare Worker secret named `SMARTCOMPARE_PROXY_SECRET` with the exact same value.
+5. Configure GitHub repository Actions secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
+6. Run the deploy workflow and test the Cloudflare URL end-to-end using real product URLs.
+7. Confirm that direct requests to the Lambda URL without the secret are rejected, and requests through the Worker succeed.
 
-- This branch does not create or modify AWS resources.
-- No Amplify deployment is used by V2.
-- Cloudflare deployment is skipped by GitHub Actions until both Cloudflare GitHub secrets are configured.
-- Cloudflare Workers Free has daily request limits; exceeding them can cause requests to fail. AWS Lambda, SSM, and Gemini usage can still incur charges depending on current account allowances and usage. This design is not a guarantee of zero cost.
+Do not configure the Cloudflare deployment or switch public traffic until the Lambda and Worker secrets match. Direct Lambda console test events also need the secret header after the protection code is deployed.
 
-## Legacy files
+## Costs and resource boundaries
 
-The existing `amplify.yml` is intentionally retained for now. Remove it only after V2 is deployed and verified, in a separate cleanup change.
+- No AWS resources have been created by the V2 branch work.
+- No Amplify hosting is used by V2.
+- Cloudflare deployment is skipped until both Cloudflare GitHub Actions secrets are configured.
+- Cloudflare Workers Free has usage limits. AWS Lambda, SSM and Gemini usage may still incur charges depending on account allowances and actual usage. This architecture is cost-conscious, not a guarantee of zero cost.
+- Check AWS Billing and current Cloudflare plan limits before enabling public traffic.
+
+## Legacy files and branches
+
+- The original `lambda-url-validation` branch remains the preserved baseline.
+- The old `amplify.yml` is retained for now. Remove it only after V2 is deployed and verified, as a separate cleanup.

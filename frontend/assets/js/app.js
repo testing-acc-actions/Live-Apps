@@ -1,4 +1,4 @@
-const API_PATH = "/api/compare";
+const API_URL = "https://bkfy4mlaxxxabnm2sjamkj6vla0ifsrn.lambda-url.us-east-1.on.aws/";
 const form = document.querySelector("#compareForm");
 const productList = document.querySelector("#productList");
 const addButton = document.querySelector("#addProduct");
@@ -290,7 +290,7 @@ form.addEventListener("submit", async event => {
   setStatus("Checking product pages and collecting available evidence. This can take up to a minute.", "info");
 
   try {
-    const response = await fetch(API_PATH, {
+    const response = await fetch(API_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action: "ai_summary", category, budget, priority, productUrls: normalized }),

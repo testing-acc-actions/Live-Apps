@@ -1,396 +1,135 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#111827">
-<title>SmartCompare | Compare before you buy</title>
-<style>
-*{box-sizing:border-box}
-:root{font-family:Inter,Arial,sans-serif;color:#172033;background:#f5f7fb}
-body{margin:0}
-header{background:#111827;color:#fff;padding:20px 7%}
-header h2{margin:0;font-size:22px;letter-spacing:-.5px}
-header span{color:#60a5fa}
-main{max-width:900px;margin:42px auto;padding:0 20px}
-.hero{text-align:center;margin:0 auto 28px;max-width:680px}
-.eyebrow{font-size:12px;font-weight:700;letter-spacing:1.5px;color:#2563eb;text-transform:uppercase}
-h1{font-size:clamp(30px,5vw,42px);letter-spacing:-1.5px;margin:10px 0}
-.hero p{color:#64748b;line-height:1.65;margin:0}
-.panel{background:#fff;border:1px solid #e7ebf2;border-radius:18px;padding:28px;box-shadow:0 12px 35px rgba(15,23,42,.06)}
-label{display:block;font-weight:650;font-size:14px;margin:18px 0 8px}
-input,select{width:100%;padding:14px;border:1px solid #d8dee9;border-radius:10px;background:#fff;font:inherit;font-size:14px;color:#172033}
-input:focus,select:focus{outline:3px solid #bfdbfe;border-color:#3b82f6}
-.help{font-size:12px;color:#64748b;line-height:1.5;margin:7px 0 0}
-.products-heading{display:flex;justify-content:space-between;align-items:center;margin-top:24px}
-.products-heading h3{font-size:17px;margin:0}
-.counter{font-size:12px;color:#64748b}
-.product-card{border:1px solid #e2e8f0;border-radius:12px;padding:16px;margin-top:12px;background:#fcfdff}
-.product-title{font-size:14px;font-weight:700;margin-bottom:4px}
-.product-card label{margin-top:12px}
-.actions{display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap}
-button{font:inherit;cursor:pointer}
-.secondary{border:1px solid #cbd5e1;color:#334155;background:#fff;border-radius:9px;padding:10px 13px;font-size:13px}
-.secondary:disabled{opacity:.5;cursor:not-allowed}
-.remove{border:0;background:#fff1f2;color:#be123c;border-radius:8px;padding:8px 10px;font-size:12px}
-.primary{width:100%;margin-top:22px;border:0;border-radius:10px;padding:15px;background:#2563eb;color:white;font-weight:700;font-size:15px}
-.primary:disabled{opacity:.6;cursor:wait}
-.notice{font-size:12px;color:#64748b;line-height:1.6;margin:14px 0 0}
-.status{margin-top:18px;padding:14px;border-radius:10px;font-size:13px;line-height:1.5}
-.status.info{background:#eff6ff;color:#1e40af}
-.status.error{background:#fff1f2;color:#9f1239}
-.status.success{background:#ecfdf5;color:#065f46}
-#results{margin-top:22px}
-.result-section{background:#fff;border:1px solid #e2e8f0;border-radius:13px;padding:18px;margin-top:12px}
-.result-section h3{margin:0 0 10px;font-size:17px}
-.result-section h4{margin:14px 0 6px;font-size:14px}
-.result-section p{margin:7px 0;color:#475569;line-height:1.55;font-size:14px}
-.result-section ul{padding-left:20px;margin:7px 0;color:#475569;font-size:13px;line-height:1.7}
-.product-result{border-top:1px solid #e2e8f0;padding-top:14px;margin-top:14px}
-.price{font-size:20px;font-weight:750;color:#0f172a}
-.muted{color:#64748b;font-size:12px}
-footer{text-align:center;color:#94a3b8;font-size:12px;padding:28px}
-[hidden]{display:none!important}
-@media(max-width:600px){main{margin:26px auto}.panel{padding:19px}.products-heading{align-items:flex-start;gap:8px}}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101c31">
+  <meta name="description" content="Compare Amazon India and Flipkart product listings with evidence-aware AI research.">
+  <title>SmartCompare — Make the smarter choice</title>
+  <link rel="stylesheet" href="/assets/css/app.css">
+  <script src="/assets/js/app.js" defer></script>
 </head>
 <body>
-<header><h2>Smart<span>Compare</span></h2></header>
-<main>
-<section class="hero">
-<div class="eyebrow">Smarter shopping starts here</div>
-<h1>Compare before you buy.</h1>
-<p>Add product links from Amazon India or Flipkart. SmartCompare will try to retrieve the listing details and explain the differences, strengths and trade-offs.</p>
-</section>
+  <header class="site-header">
+    <div class="brand"><span class="brand-mark">S</span><span>SmartCompare</span></div>
+    <div class="header-note">Independent product research · India</div>
+  </header>
 
-<section class="panel">
-<form id="compareForm">
-<label for="category">What are you comparing?</label>
-<select id="category" required>
-<option value="">Select a product category</option>
-<option value="smartphones">Smartphones</option>
-<option value="laptops">Laptops</option>
-<option value="headphones">Headphones and earbuds</option>
-<option value="tablets">Tablets</option>
-<option value="smart TVs">Smart TVs</option>
-<option value="other">Other</option>
-</select>
+  <main>
+    <section class="hero">
+      <div class="eyebrow">Shop with more confidence</div>
+      <h1>Two tabs open.<br>One smarter decision.</h1>
+      <p>Compare products from Amazon India and Flipkart. Review the available specifications, prices and trade-offs with clear notes when information cannot be verified.</p>
+    </section>
 
-<label for="budget">Your budget (₹)</label>
-<input id="budget" type="number" min="1" step="1" value="70000" required>
-<p class="help">Enter your total budget per product. You can change this before comparing.</p>
+    <div class="workspace">
+      <section class="panel form-panel">
+        <div class="section-top">
+          <h2>Build your comparison</h2>
+          <span class="step">01 / PRODUCT DETAILS</span>
+        </div>
 
-<label for="priority">What matters most?</label>
-<select id="priority" required>
-  <option value="value_for_money" selected>Best value for money</option>
-  <option value="lowest_price">Lowest price</option>
-  <option value="best_features">Best features</option>
-  <option value="performance">Performance</option>
-  <option value="battery">Battery</option>
-  <option value="camera">Camera</option>
-  <option value="display">Display</option>
-  <option value="overall">Overall balance</option>
-</select>
+        <form id="compareForm">
+          <div class="field-grid">
+            <div class="field">
+              <label for="category">Product category</label>
+              <select id="category" required>
+                <option value="">Select category</option>
+                <option value="smartphones">Smartphones</option>
+                <option value="laptops">Laptops</option>
+                <option value="headphones">Headphones and earbuds</option>
+                <option value="tablets">Tablets</option>
+                <option value="smart TVs">Smart TVs</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="budget">Budget per product (₹)</label>
+              <input id="budget" type="number" min="1" step="1" value="70000" required>
+            </div>
+          </div>
+          <p class="field-hint">Budget is used to assess value. Products above budget can still be included and will be labelled accordingly.</p>
 
-<div class="products-heading">
-<h3>Product links</h3>
-<span class="counter" id="productCount">2 of 5 products</span>
-</div>
-<div id="products">
-<div class="product-card">
-<div class="product-title">Product 1</div>
-<label>Amazon India or Flipkart URL</label>
-<input type="url" name="productUrl" placeholder="https://www.amazon.in/... or https://www.flipkart.com/..." required>
-</div>
-<div class="product-card">
-<div class="product-title">Product 2</div>
-<label>Amazon India or Flipkart URL</label>
-<input type="url" name="productUrl" placeholder="https://www.amazon.in/... or https://www.flipkart.com/..." required>
-</div>
-</div>
-<div class="actions">
-<button type="button" class="secondary" id="addProduct">+ Add another product</button>
-</div>
-<button type="submit" class="primary" id="compareButton">Compare products</button>
-<p class="notice">Product details depend on whether the marketplace page is publicly accessible. Prices and availability may be incomplete or outdated. SmartCompare will identify missing information rather than assume it.</p>
-</form>
-<div id="status" class="status info" role="status" aria-live="polite" hidden></div>
-<section id="results" hidden aria-live="polite">
-<div class="result-section">
-<h3>AI comparison</h3>
-<p id="summary"></p>
-</div>
-<div id="productResults"></div>
-<div class="result-section">
-<h3>Comparison and recommendation</h3>
-<div id="comparison"></div>
-</div>
-<div class="result-section">
-<h3>Data limitations</h3>
-<ul id="limitations"></ul>
-<p class="muted" id="dataNotice"></p>
-</div>
-</section>
-</section>
-</main>
-<footer>SmartCompare · Independent product research, with transparent data limitations</footer>
+          <div class="field" style="margin-top:18px">
+            <label for="priority">Your buying priority</label>
+            <select id="priority" required>
+              <option value="value_for_money">Best value for money</option>
+              <option value="lowest_price">Lowest price</option>
+              <option value="best_features">Best features</option>
+              <option value="performance">Performance</option>
+              <option value="battery">Battery</option>
+              <option value="camera">Camera</option>
+              <option value="display">Display</option>
+              <option value="overall">Overall balance</option>
+            </select>
+          </div>
 
-<script>
-const API_URL = "https://bkfy4mlaxxxabnm2sjamkj6vla0ifsrn.lambda-url.us-east-1.on.aws/";
-const form = document.getElementById("compareForm");
-const products = document.getElementById("products");
-const addButton = document.getElementById("addProduct");
-const compareButton = document.getElementById("compareButton");
-const statusBox = document.getElementById("status");
-const results = document.getElementById("results");
+          <div class="products-head">
+            <h3>Marketplace links</h3>
+            <span class="product-count" id="productCount">2 / 5 added</span>
+          </div>
+          <div class="product-list" id="productList"></div>
+          <div class="form-actions">
+            <button class="add-btn" type="button" id="addProduct">＋ Add another product</button>
+            <span class="hint">Compare 2 to 5 products</span>
+          </div>
 
-function setStatus(message, type="info") {
-  statusBox.className = "status " + type;
-  statusBox.textContent = message;
-  statusBox.hidden = false;
-}
+          <button class="submit-btn" type="submit" id="compareButton">Compare products <span aria-hidden="true">→</span></button>
+          <p class="notice">Product page access and data quality vary by marketplace. Prices and availability can change. SmartCompare will show missing or uncertain information rather than invent it.</p>
+        </form>
 
-function updateProducts() {
-  const cards = [...products.querySelectorAll(".product-card")];
-  cards.forEach((card, index) => {
-    card.querySelector(".product-title").textContent = "Product " + (index + 1);
-    let remove = card.querySelector(".remove");
-    if (cards.length > 2 && !remove) {
-      remove = document.createElement("button");
-      remove.type = "button";
-      remove.className = "remove";
-      remove.textContent = "Remove";
-      remove.addEventListener("click", () => {
-        card.remove();
-        updateProducts();
-      });
-      card.appendChild(remove);
-    } else if (cards.length <= 2 && remove) {
-      remove.remove();
-    }
-  });
-  addButton.disabled = cards.length >= 5;
-  document.getElementById("productCount").textContent = cards.length + " of 5 products";
-}
+        <div id="status" class="status info" role="status" aria-live="polite" hidden></div>
+      </section>
 
-addButton.addEventListener("click", () => {
-  if (products.children.length >= 5) return;
-  const card = document.createElement("div");
-  card.className = "product-card";
-  const title = document.createElement("div");
-  title.className = "product-title";
-  title.textContent = "Product";
-  const label = document.createElement("label");
-  label.textContent = "Amazon India or Flipkart URL";
-  const input = document.createElement("input");
-  input.type = "url";
-  input.name = "productUrl";
-  input.required = true;
-  input.placeholder = "https://www.amazon.in/... or https://www.flipkart.com/...";
-  card.append(title, label, input);
-  products.appendChild(card);
-  updateProducts();
-});
+      <aside class="side-column">
+        <section class="side-card">
+          <div class="side-icon">✓</div>
+          <h3>Evidence over guesses</h3>
+          <p>Product facts should be supported by information retrieved from the listing. Missing evidence stays missing.</p>
+          <div class="side-list">
+            <div class="side-item"><span class="side-check">✓</span><span>Check product identity and variant</span></div>
+            <div class="side-item"><span class="side-check">✓</span><span>Separate verified prices from unavailable prices</span></div>
+            <div class="side-item"><span class="side-check">✓</span><span>Show trade-offs and data limitations</span></div>
+          </div>
+        </section>
+        <section class="side-card">
+          <div class="side-icon">↗</div>
+          <h3>Supported marketplaces</h3>
+          <p>Paste the full product URL from either supported marketplace.</p>
+          <div class="side-list">
+            <div class="side-item"><span class="side-check">•</span><span>Amazon India — amazon.in</span></div>
+            <div class="side-item"><span class="side-check">•</span><span>Flipkart — flipkart.com</span></div>
+          </div>
+        </section>
+      </aside>
+    </div>
 
-function addTextElement(parent, tag, text, className) {
-  const el = document.createElement(tag);
-  el.textContent = text == null || text === "" ? "Not available" : String(text);
-  if (className) el.className = className;
-  parent.appendChild(el);
-  return el;
-}
+    <section class="results" id="results" hidden aria-live="polite">
+      <div class="results-heading">
+        <div><h2>Your comparison</h2><p>Review the available evidence before deciding.</p></div>
+        <span class="step">02 / RESULTS</span>
+      </div>
+      <section class="result-card">
+        <h3>Research summary</h3>
+        <p class="summary-text" id="summary"></p>
+      </section>
+      <div class="product-results" id="productResults"></div>
+      <section class="result-card">
+        <h3>Price overview</h3>
+        <div class="comparison-grid" id="comparisonMetrics"></div>
+        <div id="featureComparison"></div>
+      </section>
+      <section class="result-card">
+        <h3>Recommendations</h3>
+        <div class="recommendation-list" id="recommendations"></div>
+      </section>
+      <section class="result-card">
+        <h3>Data limitations</h3>
+        <ul class="plain-list" id="limitations"></ul>
+      </section>
+    </section>
+  </main>
 
-function addList(parent, heading, items) {
-  if (!Array.isArray(items) || items.length === 0) return;
-  addTextElement(parent, "h4", heading);
-  const ul = document.createElement("ul");
-  items.forEach(item => addTextElement(ul, "li", item));
-  parent.appendChild(ul);
-}
-
-function renderResults(data) {
-  const result = data.result || data;
-  const summarySection = document.getElementById("summary").closest(".result-section");
-  if (typeof result.summary === "string" && result.summary.trim()) {
-    document.getElementById("summary").textContent = result.summary;
-    summarySection.hidden = false;
-  } else {
-    // The backend returns evidence and structured comparison data, not a
-    // separate prose summary. Hide this optional panel instead of implying
-    // that a successful comparison should always contain one.
-    summarySection.hidden = true;
-  }
-  const productResults = document.getElementById("productResults");
-  productResults.replaceChildren();
-
-  (result.products || []).forEach(product => {
-    const card = document.createElement("div");
-    card.className = "result-section";
-    addTextElement(card, "h3", product.product_name || "Product details unavailable");
-    addTextElement(card, "p", (product.brand || "Brand unavailable") + " · " + (product.marketplace || "Marketplace unknown"));
-    const retrieval = product.retrieval_status || "unknown";
-    addTextElement(card, "p", "Retrieval status: " + retrieval + " · Variant match: " + (product.variant_match === true ? "yes" : product.variant_match === false ? "no" : "unknown"), "muted");
-    if (product.identity_evidence) {
-      addTextElement(card, "p", "AI-reported identity evidence: “" + product.identity_evidence + "”", "muted");
-    }
-    const price = product.price || {};
-    addTextElement(card, "div",
-      price.amount == null ? "Price not available" :
-      (price.currency === "INR" ? "₹" : price.currency + " ") + Number(price.amount).toLocaleString("en-IN"),
-      "price");
-    addTextElement(card, "p", "Price status: " + (price.status || "unknown") + " · Availability: " + (product.availability || "unknown"));
-    if (price.evidence) {
-      addTextElement(card, "p", "AI-reported price evidence: “" + price.evidence + "”", "muted");
-    }
-    const specs = product.key_specifications || [];
-    if (specs.length) {
-      addTextElement(card, "h4", "Key specifications");
-      const ul = document.createElement("ul");
-      specs.forEach(spec => {
-        const li = document.createElement("li");
-        li.textContent = (spec.name || "Specification") + ": " + (spec.value || "Not available");
-        if (spec.evidence) li.textContent += " — Page excerpt (AI-reported): “" + spec.evidence + "”";
-        ul.appendChild(li);
-      });
-      card.appendChild(ul);
-    }
-    addList(card, "Strengths", product.strengths);
-    addList(card, "Trade-offs", product.tradeoffs);
-    const source = document.createElement("p");
-    source.className = "muted";
-    source.textContent = "Source: " + (product.url || product.source_url || "Not provided");
-    card.appendChild(source);
-    productResults.appendChild(card);
-  });
-
-  const comparison = document.getElementById("comparison");
-  comparison.replaceChildren();
-  const comp = result.comparison || {};
-  const priceComparison = comp.price_comparison || {};
-  const difference = priceComparison.price_difference;
-  addTextElement(
-    comparison,
-    "p",
-    "Price difference: " + (difference == null ? "Not available" : "₹" + Number(difference).toLocaleString("en-IN"))
-  );
-  if (priceComparison.lowest_price && priceComparison.lowest_price !== "insufficient data") {
-    addTextElement(comparison, "p", "Lowest verified price: " + priceComparison.lowest_price);
-  }
-  if (priceComparison.highest_price && priceComparison.highest_price !== "insufficient data") {
-    addTextElement(comparison, "p", "Highest verified price: " + priceComparison.highest_price);
-  }
-  if (Array.isArray(comp.feature_comparison) && comp.feature_comparison.length) {
-    addTextElement(comparison, "h4", "Feature comparison");
-    const ul = document.createElement("ul");
-    comp.feature_comparison.forEach(item => addTextElement(ul, "li", typeof item === "string" ? item : JSON.stringify(item)));
-    comparison.appendChild(ul);
-  }
-  const rec = result.recommendations || {};
-  addTextElement(comparison, "h4", "Recommendations");
-  addTextElement(comparison, "p", "Best overall: " + (rec.best_overall || "Insufficient data"));
-  addTextElement(comparison, "p", "Best value: " + (rec.best_value || "Insufficient data"));
-  addTextElement(comparison, "p", "Best features: " + (rec.best_features || "Insufficient data"));
-  addTextElement(comparison, "p", rec.reason || "");
-  addTextElement(comparison, "p", "Caveat: " + (rec.caveat || "Check product details before purchasing."));
-
-  const limitations = document.getElementById("limitations");
-  limitations.replaceChildren();
-  (result.data_limitations || []).forEach(item => addTextElement(limitations, "li", item));
-  if (!limitations.children.length) addTextElement(limitations, "li", "No additional limitations were reported.");
-  document.getElementById("dataNotice").textContent = data.dataNotice || "";
-  results.hidden = false;
-}
-
-form.addEventListener("submit", async event => {
-  event.preventDefault();
-  results.hidden = true;
-
-  const category = document.getElementById("category").value;
-  const budget = Number(document.getElementById("budget").value);
-  const priority = document.getElementById("priority").value;
-  const productUrls = [...products.querySelectorAll('input[name="productUrl"]')].map(input => input.value.trim());
-
-  if (!category) {
-    setStatus("Please select a product category.", "error");
-    return;
-  }
-  if (!Number.isFinite(budget) || budget <= 0) {
-    setStatus("Enter a valid budget greater than zero.", "error");
-    return;
-  }
-  if (!priority) {
-    setStatus("Please select what matters most.", "error");
-    return;
-  }
-  if (productUrls.length < 2 || productUrls.length > 5) {
-    setStatus("Please provide between 2 and 5 product links.", "error");
-    return;
-  }
-
-  const allowedHosts = ["amazon.in", "www.amazon.in", "flipkart.com", "www.flipkart.com"];
-  for (const value of productUrls) {
-    try {
-      const parsed = new URL(value);
-      if (parsed.protocol !== "https:" || !allowedHosts.includes(parsed.hostname.toLowerCase())) {
-        setStatus("Use HTTPS product links from Amazon India or Flipkart only.", "error");
-        return;
-      }
-    } catch {
-      setStatus("One of the product links is not a valid URL.", "error");
-      return;
-    }
-  }
-
-  compareButton.disabled = true;
-  compareButton.textContent = "Retrieving product information…";
-  setStatus("Sending product links for retrieval and comparison. This may take several seconds.", "info");
-
-  try {
-    const response = await fetch(API_URL, {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({action: "ai_summary", category, budget, priority, productUrls}),
-      signal: AbortSignal.timeout(100000)
-    });
-
-    const responseText = await response.text();
-    let data;
-    try {
-      data = JSON.parse(responseText);
-    } catch {
-      throw new Error("The comparison service returned an unreadable response (HTTP " + response.status + ").");
-    }
-    if (!response.ok) {
-      if (response.status === 403) {
-        setStatus("The backend is currently protected against public AI requests. The website form is ready, but public comparison will be enabled after we add API abuse protection.", "error");
-      } else {
-        const upstream = data.upstreamStatus ? " Gemini status " + data.upstreamStatus + "." : "";
-        const details = data.details ? " Details: " + String(data.details).slice(0, 350) : "";
-        setStatus((data.message || "The comparison request failed.") + upstream + " (HTTP " + response.status + ")." + details, "error");
-      }
-      return;
-    }
-
-    if (data.status !== "comparison_generated") {
-      setStatus(data.message || "The comparison could not be generated.", "error");
-      return;
-    }
-    if (data.dataRetrieved === true) {
-      setStatus("Product information was retrieved. Review the evidence and limitations below.", "success");
-    } else {
-      setStatus("The request completed, but usable product information could not be verified. No recommendation should be treated as reliable.", "info");
-    }
-    renderResults(data);
-  } catch (error) {
-    const message = error && error.message ? error.message : "The request could not be completed.";
-    setStatus("Comparison request failed: " + message, "error");
-  } finally {
-    compareButton.disabled = false;
-    compareButton.textContent = "Compare products";
-  }
-});
-
-updateProducts();
-</script>
+  <footer>SmartCompare · Independent product research with transparent data limitations</footer>
 </body>
 </html>

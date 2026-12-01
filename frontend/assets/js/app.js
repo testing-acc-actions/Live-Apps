@@ -141,7 +141,8 @@ function renderProduct(product) {
   addText(card, "div", formatted, "price-line");
   addText(card, "p", "Price status: " + (price.status || "unknown") + " · Availability: " + (product.availability || "unknown"), "price-note");
   addEvidence(card, price.evidence);
-  if (product.identity_evidence) addEvidence(card, product.identity_evidence);
+  if (product.retrieval_notes) addText(card, "p", product.retrieval_notes, "price-note");
+  if (product.variant_warning) addText(card, "p", product.variant_warning, "price-note");
 
   const specs = Array.isArray(product.key_specifications) ? product.key_specifications : [];
   if (specs.length) {
@@ -164,13 +165,13 @@ function renderProduct(product) {
   addList(card, "Strengths", product.strengths, true);
   addList(card, "Trade-offs", product.tradeoffs, true);
 
-  const requested = product.requested_variant || {};
-  const retrieved = product.retrieved_variant || {};
-  if (Object.keys(requested).length || Object.keys(retrieved).length) {
-    const lines = [];
-    if (requested.color || requested.storage) lines.push("Requested: " + [requested.color, requested.storage].filter(Boolean).join(" · "));
-    if (retrieved.color || retrieved.storage) lines.push("Retrieved: " + [retrieved.color, retrieved.storage].filter(Boolean).join(" · "));
-    if (lines.length) addText(card, "p", lines.join(" | "), "price-note");
+  const requested = product.requested_variant;
+  const retrieved = product.retrieved_variant;
+  if (typeof requested === "string" && requested && requested !== "Unknown") {
+    addText(card, "p", "Requested variant: " + requested, "price-note");
+  }
+  if (typeof retrieved === "string" && retrieved && retrieved !== "Unknown") {
+    addText(card, "p", "Retrieved variant: " + retrieved, "price-note");
   }
 
   const sourceUrl = product.url || product.source_url;

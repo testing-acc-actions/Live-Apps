@@ -512,9 +512,9 @@ class LambdaHandlerTests(unittest.TestCase):
 
         result = normalize_comparison(comparison, submitted, budget=70000)
 
-        self.assertEqual(result["recommendations"]["best_overall"], "Expensive Phone")
+        self.assertEqual(result["recommendations"]["best_overall"], "insufficient data")
         self.assertEqual(result["recommendations"]["best_value"], "insufficient data")
-        self.assertEqual(result["recommendations"]["best_features"], "Expensive Phone")
+        self.assertEqual(result["recommendations"]["best_features"], "insufficient data")
 
     def test_best_value_can_only_select_an_exact_verified_within_budget_product(self):
         comparison = {
